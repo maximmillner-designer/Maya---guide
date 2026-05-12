@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya's Content Design Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede7d9;
+    --teal: #1a7a6e;
+    --teal-light: #2a9d8d;
+    --teal-pale: #e0f2ef;
+    --gold: #c9922a;
+    --gold-light: #f0c96a;
+    --rose: #b5463e;
+    --mist: #d6cfc2;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(245,240,232,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--mist);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+  .nav-logo {
+    font-family: var(--font-mono); font-size: 0.75rem;
+    letter-spacing: 0.15em; color: var(--teal); text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.8rem; letter-spacing: 0.05em; color: var(--ink);
+    text-decoration: none; transition: color 0.2s;
+    font-weight: 500;
+  }
+  .nav-links a:hover { color: var(--teal); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid; place-items: center;
+    padding: 8rem 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 80% 20%, rgba(26,122,110,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 10% 80%, rgba(201,146,42,0.07) 0%, transparent 50%);
+  }
+  .hero-rule {
+    position: absolute; top: 0; left: 50%; width: 1px; height: 100%;
+    background: linear-gradient(to bottom, transparent, var(--mist) 30%, var(--mist) 70%, transparent);
+    opacity: 0.5;
+  }
+  .hero-content { max-width: 780px; text-align: center; position: relative; }
+  .hero-eyebrow {
+    font-family: var(--font-mono); font-size: 0.7rem;
+    letter-spacing: 0.2em; color: var(--teal); text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: inline-flex; align-items: center; gap: 0.75rem;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: ''; width: 32px; height: 1px; background: var(--teal); display: block;
+  }
+  .hero-title {
+    font-family: var(--font-display); font-size: clamp(2.8rem, 7vw, 5.5rem);
+    line-height: 1.05; font-weight: 700; margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+  .hero-title em {
+    font-style: italic; color: var(--teal);
+  }
+  .hero-subtitle {
+    font-family: var(--font-display); font-style: italic;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem); color: var(--gold);
+    margin-bottom: 2rem; font-weight: 400;
+  }
+  .hero-intro {
+    font-size: 1.05rem; max-width: 560px; margin: 0 auto 3rem;
+    color: #3a3530; line-height: 1.8;
+  }
+  .hero-intro strong { color: var(--teal); font-weight: 500; }
+  .scroll-cue {
+    display: inline-flex; flex-direction: column; align-items: center;
+    gap: 0.5rem; color: var(--mist); cursor: pointer;
+    font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.15em;
+    text-decoration: none; transition: color 0.2s;
+  }
+  .scroll-cue:hover { color: var(--teal); }
+  .scroll-arrow {
+    width: 24px; height: 24px; border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    animation: bobdown 2s ease-in-out infinite;
+  }
+  @keyframes bobdown {
+    0%, 100% { transform: rotate(45deg) translate(0,0); }
+    50% { transform: rotate(45deg) translate(3px,3px); }
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 6rem 2rem; }
+  .container { max-width: 900px; margin: 0 auto; }
+  .section-header { margin-bottom: 4rem; }
+  .section-number {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    color: var(--gold); letter-spacing: 0.2em; margin-bottom: 0.75rem;
+    display: block;
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700; line-height: 1.1; color: var(--ink);
+  }
+  .section-title em { font-style: italic; color: var(--teal); }
+  .section-deck {
+    font-size: 1.05rem; color: #5a5248; margin-top: 0.75rem;
+    max-width: 600px; line-height: 1.8;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%; height: 1px; background: var(--mist); margin: 0;
+    position: relative;
+  }
+  .divider::after {
+    content: '✦'; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%,-50%);
+    background: var(--paper); padding: 0 1rem;
+    color: var(--mist); font-size: 0.75rem;
+  }
+
+  /* ── CARDS ── */
+  .cards { display: grid; gap: 1.5rem; }
+  .cards-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .cards-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+  .card {
+    background: var(--cream); border: 1px solid var(--mist);
+    border-radius: 4px; padding: 2rem;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%; background: var(--teal);
+    transform: scaleY(0); transform-origin: top;
+    transition: transform 0.3s ease;
+  }
+  .card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,122,110,0.08); }
+  .card:hover::before { transform: scaleY(1); }
+  .card-icon { font-size: 1.5rem; margin-bottom: 1rem; display: block; }
+  .card h3 {
+    font-family: var(--font-display); font-size: 1.1rem;
+    font-weight: 700; margin-bottom: 0.5rem; color: var(--ink);
+  }
+  .card p { font-size: 0.9rem; color: #5a5248; line-height: 1.7; }
+
+  .card-accent { border-left: 3px solid var(--gold); background: white; }
+
+  /* ── JOURNALIST CALLOUT ── */
+  .journalist-bridge {
+    background: var(--teal); color: white; border-radius: 4px;
+    padding: 2.5rem 2.5rem 2.5rem 3rem;
+    position: relative; overflow: hidden; margin: 3rem 0;
+  }
+  .journalist-bridge::before {
+    content: '"';
+    font-family: var(--font-display); font-size: 12rem; line-height: 1;
+    color: rgba(255,255,255,0.07);
+    position: absolute; top: -2rem; left: 0.5rem;
+    pointer-events: none;
+  }
+  .journalist-bridge h3 {
+    font-family: var(--font-display); font-size: 1.3rem;
+    font-weight: 700; margin-bottom: 0.75rem;
+  }
+  .journalist-bridge p { font-size: 0.95rem; line-height: 1.8; opacity: 0.92; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+  .skill-tag {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+    color: white; padding: 0.25rem 0.75rem; border-radius: 2rem;
+    font-size: 0.78rem; font-family: var(--font-mono); letter-spacing: 0.05em;
+  }
+
+  /* ── SALARY TABLE ── */
+  .salary-ladder {
+    border: 1px solid var(--mist); border-radius: 4px; overflow: hidden;
+  }
+  .ladder-row {
+    display: grid; grid-template-columns: 1fr 1.2fr 1.4fr;
+    padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--mist);
+    align-items: center; transition: background 0.15s;
+  }
+  .ladder-row:last-child { border-bottom: none; }
+  .ladder-row:hover { background: var(--teal-pale); }
+  .ladder-row.header {
+    background: var(--ink); color: var(--paper);
+    font-family: var(--font-mono); font-size: 0.7rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .ladder-row.header:hover { background: var(--ink); }
+  .ladder-title { font-weight: 500; font-size: 0.95rem; }
+  .ladder-years { font-size: 0.82rem; color: #7a736a; }
+  .ladder-salary {
+    font-family: var(--font-mono); font-weight: 500;
+    color: var(--teal); font-size: 0.95rem;
+  }
+  .ladder-bar {
+    height: 4px; background: var(--teal-pale); border-radius: 2px;
+    margin-top: 0.4rem; overflow: hidden;
+  }
+  .ladder-fill { height: 100%; background: var(--teal); border-radius: 2px; }
+
+  /* ── WORKLIFE ── */
+  .wl-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+  }
+  @media (max-width: 620px) { .wl-grid { grid-template-columns: 1fr; } }
+  .wl-card {
+    padding: 1.75rem; background: white; border: 1px solid var(--mist); border-radius: 4px;
+  }
+  .wl-card h4 {
+    font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+    margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .wl-card ul { list-style: none; padding: 0; }
+  .wl-card li { font-size: 0.88rem; color: #5a5248; padding: 0.3rem 0; line-height: 1.6; }
+  .wl-card li::before { content: '→ '; color: var(--teal); font-weight: 600; }
+
+  /* ── COURSES ── */
+  .courses-grid { display: grid; gap: 1.25rem; }
+  .course-card {
+    border: 1px solid var(--mist); border-radius: 4px;
+    overflow: hidden; background: white;
+    display: grid; grid-template-columns: 6px 1fr;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .course-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.07); transform: translateY(-1px); }
+  .course-accent-bar { background: var(--teal); }
+  .course-accent-bar.paid { background: var(--gold); }
+  .course-accent-bar.gov { background: var(--rose); }
+  .course-body { padding: 1.4rem 1.5rem; }
+  .course-meta {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.6rem;
+  }
+  .badge {
+    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em;
+    padding: 0.2rem 0.6rem; border-radius: 2rem;
+    text-transform: uppercase; font-weight: 500;
+  }
+  .badge-free { background: var(--teal-pale); color: var(--teal); }
+  .badge-paid { background: #fff3d0; color: #9a6a00; }
+  .badge-remote { background: #ede8f8; color: #5a3fa0; }
+  .badge-inperson { background: #fde8e8; color: #9a2828; }
+  .course-body h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; margin-bottom: 0.35rem; }
+  .course-body p { font-size: 0.87rem; color: #5a5248; line-height: 1.65; margin-bottom: 0.75rem; }
+  .course-link {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.82rem; font-weight: 500; color: var(--teal);
+    text-decoration: none; letter-spacing: 0.03em;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .course-link:hover { border-color: var(--teal); }
+
+  /* ── QUOTE ── */
+  .pullquote {
+    border-left: 3px solid var(--gold);
+    padding: 1rem 2rem; margin: 2.5rem 0;
+    font-family: var(--font-display); font-style: italic;
+    font-size: 1.2rem; line-height: 1.7; color: #3a3530;
+  }
+  .pullquote cite { display: block; font-style: normal; font-family: var(--font-mono); font-size: 0.7rem; color: var(--gold); margin-top: 0.5rem; letter-spacing: 0.1em; }
+
+  /* ── ACCORDION ── */
+  details { border: 1px solid var(--mist); border-radius: 4px; margin-bottom: 0.75rem; }
+  summary {
+    padding: 1rem 1.25rem; font-weight: 500; cursor: pointer;
+    list-style: none; display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.95rem;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.2rem; color: var(--teal); transition: transform 0.2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details[open] { border-color: var(--teal); }
+  .accordion-body { padding: 0 1.25rem 1.25rem; font-size: 0.9rem; color: #5a5248; line-height: 1.75; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem 2rem; text-align: center;
+    border-top: 1px solid var(--mist);
+    font-size: 0.8rem; color: var(--mist);
+  }
+  footer strong { color: var(--teal); }
+
+  /* ── ANIMATIONS ── */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-in.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 700px) {
+    nav .nav-links { display: none; }
+    .ladder-row { grid-template-columns: 1fr 1fr; }
+    .ladder-row > :last-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">Maya × Content Design</span>
+  <ul class="nav-links">
+    <li><a href="#what-is">What It Is</a></li>
+    <li><a href="#day-in-life">Day to Day</a></li>
+    <li><a href="#salary">Salary & Career</a></li>
+    <li><a href="#courses">Courses</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-rule"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">A personalised guide</div>
+    <h1 class="hero-title">Hello, <em>Maya.</em><br>Let's talk about content design.</h1>
+    <p class="hero-subtitle">From journalism to UX — the transition is closer than you think.</p>
+    <p class="hero-intro">
+      You've spent your career turning complex stories into clear, human-centred writing. 
+      As a journalist, you've already been practising half of what content designers do every day. 
+      <strong>This guide is made for you.</strong>
+    </p>
+    <a href="#what-is" class="scroll-cue">
+      <span>EXPLORE</span>
+      <div class="scroll-arrow"></div>
+    </a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 1: WHAT IS CONTENT DESIGN -->
+<section id="what-is">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-number">01 — Introduction</span>
+      <h2 class="section-title">So, what <em>is</em> content design?</h2>
+      <p class="section-deck">It's not copywriting. It's not technical writing. It's the discipline of making digital products easier, clearer, and more human to use.</p>
+    </div>
+
+    <div class="journalist-bridge fade-in">
+      <h3>Maya, you've already got the skills.</h3>
+      <p>Journalism trains you to find the story people need, strip out the jargon, and write for a specific audience under pressure. Content design does exactly the same — but for apps, websites, and digital services. Your instincts for clarity, truth-telling, and audience-first thinking are precisely what makes a great content designer.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">Audience-first thinking</span>
+        <span class="skill-tag">Plain language</span>
+        <span class="skill-tag">Research skills</span>
+        <span class="skill-tag">Deadline discipline</span>
+        <span class="skill-tag">Storytelling</span>
+        <span class="skill-tag">Ethical rigour</span>
+      </div>
+    </div>
+
+    <div class="cards cards-3 fade-in">
+      <div class="card">
+        <span class="card-icon">🎯</span>
+        <h3>It's about user needs</h3>
+        <p>Content designers start by asking "What does this person need right now?" — not "What does the organisation want to say?" It's a fundamental shift from broadcasting to serving.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🔬</span>
+        <h3>It's research-led</h3>
+        <p>Great content design is grounded in user research, data, and testing. You'll interview users, analyse how they navigate, and iterate based on evidence — not hunches.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">✏️</span>
+        <h3>It's about the words</h3>
+        <p>Button labels, error messages, onboarding flows, form instructions — every word in a digital product is a content design decision. Tiny words, huge impact on real people.</p>
+      </div>
+    </div>
+
+    <div class="pullquote fade-in">
+      "Content design is the practice of using data and evidence to work out the best way to help users. It's not about what you want to say. It's about what the user needs to hear."
+      <cite>— Sarah Winters, Founder of Content Design London</cite>
+    </div>
+
+    <div class="section-header fade-in" style="margin-top:3rem; margin-bottom:2rem;">
+      <h3 style="font-family: var(--font-display); font-size: 1.4rem;">Content design vs. related disciplines</h3>
+    </div>
+    <div class="cards cards-2 fade-in">
+      <div class="card card-accent">
+        <h3>Content design vs. UX writing</h3>
+        <p>Often used interchangeably in job listings. UX writing tends to focus on the microcopy (button text, tooltips). Content design is broader — it includes strategy, information architecture, and deciding whether content is even the right solution at all.</p>
+      </div>
+      <div class="card card-accent">
+        <h3>Content design vs. copywriting</h3>
+        <p>Copywriting is about persuasion and brand voice — writing to sell or promote. Content design is about clarity and task completion. A good content designer might actively reduce copy where a copywriter would add more.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:3rem;" class="fade-in">
+      <h3 style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom:1rem;">Common questions answered</h3>
+      <details>
+        <summary>Do I need to know how to code?</summary>
+        <div class="accordion-body">No. Content designers work alongside developers and designers but don't write code. It helps to understand basic HTML concepts and to be comfortable in tools like Figma (design software) and content management systems — but none of this requires programming knowledge. Your job is the words and the strategy behind them.</div>
+      </details>
+      <details>
+        <summary>Is it creative or strategic?</summary>
+        <div class="accordion-body">Both. Day to day, you'll be writing — crafting precise, readable copy for interfaces. But you'll also be strategic: influencing product decisions, advocating for users in team meetings, and shaping how a product communicates at a systemic level. Senior content designers are often the most influential voice in the room on questions of clarity and user trust.</div>
+      </details>
+      <details>
+        <summary>Who do content designers work with?</summary>
+        <div class="accordion-body">You'll sit within multidisciplinary product teams alongside UX researchers, UX designers, product managers, developers, and sometimes brand/comms teams. In larger organisations (like government digital services or big tech), there are entire content design teams. In startups, you might be the sole content designer embedded in a product squad.</div>
+      </details>
+      <details>
+        <summary>Is it in demand?</summary>
+        <div class="accordion-body">Yes, significantly. The UK Government Digital Service (GDS) popularised content design as a profession and it's now standard in tech companies, financial services, healthcare, and government. The discipline is increasingly valued as organisations realise that bad content costs them in user drop-off, support calls, and damaged trust. London is one of the best cities in the world for content design roles.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 2: DAY IN THE LIFE -->
+<section id="day-in-life" style="background: var(--cream);">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-number">02 — Daily Life</span>
+      <h2 class="section-title">What does the job <em>actually</em> look like?</h2>
+      <p class="section-deck">Spoiler: it's collaborative, iterative, and rarely involves staring at a blank doc alone.</p>
+    </div>
+
+    <div class="cards cards-2 fade-in">
+      <div class="card">
+        <span class="card-icon">☀️</span>
+        <h3>A typical morning</h3>
+        <p>Stand-up with your product squad (15 mins). Review feedback from user research sessions. Revise a draft flow for a new onboarding screen based on what real users said they found confusing. Write three versions of a key instruction.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌆</span>
+        <h3>A typical afternoon</h3>
+        <p>Review designs in Figma and add content annotations. A crit session where designers and researchers give feedback on your draft. Write a content spec explaining your decisions to developers. Check a freshly built feature for accuracy.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;" class="fade-in">
+      <h3 style="font-family: var(--font-display); font-size:1.2rem; margin-bottom:1rem;">Core activities you'll do regularly</h3>
+      <div class="cards cards-3">
+        <div class="card">
+          <span class="card-icon">🗣️</span>
+          <h3>User research</h3>
+          <p>Observing usability tests, conducting interviews, analysing survey data to understand what language your users actually use and where they get stuck.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon">🗺️</span>
+          <h3>Content audits</h3>
+          <p>Systematically reviewing existing content across a product to spot inconsistencies, jargon, outdated information, and gaps in the user journey.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon">📐</span>
+          <h3>Working in Figma</h3>
+          <p>Collaborating in design tools — placing copy in wireframes and prototypes, and giving feedback on layouts that affect how content is read.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon">✅</span>
+          <h3>Writing & editing</h3>
+          <p>Drafting, testing, and revising content: button labels, error messages, help text, emails, notifications, instructional copy, and entire user flows.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon">🤝</span>
+          <h3>Stakeholder comms</h3>
+          <p>Explaining content decisions to product managers and executives. Pushing back on requests to add marketing language where clarity is needed.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon">📖</span>
+          <h3>Style guides</h3>
+          <p>Building and maintaining content standards — voice, tone, terminology decisions — so the whole product speaks consistently.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 3: SALARY & CAREER -->
+<section id="salary">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-number">03 — Money & Growth</span>
+      <h2 class="section-title">Salary expectations &amp; <em>career ladder</em></h2>
+      <p class="section-deck">London is one of the highest-paying cities in the world for content designers, particularly in tech and government digital services.</p>
+    </div>
+
+    <div class="salary-ladder fade-in">
+      <div class="ladder-row header">
+        <span>Level</span>
+        <span>Experience</span>
+        <span>London Salary Range</span>
+      </div>
+      <div class="ladder-row">
+        <div>
+          <div class="ladder-title">Junior Content Designer</div>
+          <div class="ladder-bar"><div class="ladder-fill" style="width:25%"></div></div>
+        </div>
+        <div class="ladder-years">0–2 years</div>
+        <div class="ladder-salary">£28,000 – £38,000</div>
+      </div>
+      <div class="ladder-row">
+        <div>
+          <div class="ladder-title">Content Designer</div>
+          <div class="ladder-bar"><div class="ladder-fill" style="width:50%"></div></div>
+        </div>
+        <div class="ladder-years">2–5 years</div>
+        <div class="ladder-salary">£40,000 – £55,000</div>
+      </div>
+      <div class="ladder-row">
+        <div>
+          <div class="ladder-title">Senior Content Designer</div>
+          <div class="ladder-bar"><div class="ladder-fill" style="width:72%"></div></div>
+        </div>
+        <div class="ladder-years">5–8 years</div>
+        <div class="ladder-salary">£55,000 – £75,000</div>
+      </div>
+      <div class="ladder-row">
+        <div>
+          <div class="ladder-title">Lead / Principal Content Designer</div>
+          <div class="ladder-bar"><div class="ladder-fill" style="width:88%"></div></div>
+        </div>
+        <div class="ladder-years">8+ years</div>
+        <div class="ladder-salary">£75,000 – £100,000+</div>
+      </div>
+      <div class="ladder-row">
+        <div>
+          <div class="ladder-title">Head of Content / Content Strategy Director</div>
+          <div class="ladder-bar"><div class="ladder-fill" style="width:100%"></div></div>
+        </div>
+        <div class="ladder-years">Senior leadership</div>
+        <div class="ladder-salary">£90,000 – £130,000+</div>
+      </div>
+    </div>
+
+    <p style="font-size:0.8rem; color: #9a9088; margin-top:0.75rem;" class="fade-in">
+      Sources: Glassdoor, Indeed, IT Jobs Watch (2025–26). Big tech (Meta, Google, Amazon) and financial services typically pay 20–30% above these ranges.
+    </p>
+
+    <div class="journalist-bridge fade-in" style="margin-top:3rem; background: var(--gold);">
+      <h3>What sector pays best in London?</h3>
+      <p>Big tech (Google, Meta, Amazon, Monzo, Revolut) pays the most. UK Government Digital Service (GDS) roles have strong job security, good work-life balance, and clear career frameworks — often the most accessible entry point for career changers. The NHS Digital service is also a significant employer.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">Big Tech</span>
+        <span class="skill-tag">UK Government (GDS)</span>
+        <span class="skill-tag">FinTech</span>
+        <span class="skill-tag">NHS Digital</span>
+        <span class="skill-tag">Agencies</span>
+      </div>
+    </div>
+
+    <div style="margin-top:3rem;" class="fade-in">
+      <h3 style="font-family: var(--font-display); font-size:1.2rem; margin-bottom:1rem;">Work-life balance: the honest picture</h3>
+      <div class="wl-grid">
+        <div class="wl-card">
+          <h4>✅ The good</h4>
+          <ul>
+            <li>Most roles are hybrid or fully remote</li>
+            <li>Government digital roles have strong work-life balance culture</li>
+            <li>No publication deadlines — iterative pace</li>
+            <li>Clear frameworks for progression</li>
+            <li>Strong community (Slack groups, meetups, conferences)</li>
+            <li>Growing profession = good negotiating power</li>
+          </ul>
+        </div>
+        <div class="wl-card">
+          <h4>⚠️ The realities</h4>
+          <ul>
+            <li>Agency roles can be fast-paced and demanding</li>
+            <li>Startups may expect generalism / longer hours</li>
+            <li>You'll need to advocate loudly for content's value at first</li>
+            <li>Building a portfolio takes time before first job</li>
+            <li>Figma learning curve (manageable, but real)</li>
+            <li>May feel under-stimulated after high-adrenaline journalism</li>
+          </ul>
+        </div>
+        <div class="wl-card">
+          <h4>📈 Career progression routes</h4>
+          <ul>
+            <li>Individual Contributor track → Principal / Staff Designer</li>
+            <li>Management track → Lead → Head of Content</li>
+            <li>Specialist → Content Strategist, UX Researcher</li>
+            <li>Freelance / contracting (strong London market)</li>
+            <li>In-house vs agency trade-offs vary significantly</li>
+          </ul>
+        </div>
+        <div class="wl-card">
+          <h4>🗺️ Your transition timeline</h4>
+          <ul>
+            <li>Months 1–2: Build knowledge (courses, reading)</li>
+            <li>Months 2–4: Build portfolio (3 case studies)</li>
+            <li>Month 4+: Apply for junior/mid roles or GDS</li>
+            <li>Highlight journalism: research, audience, clarity</li>
+            <li>GDS actively welcomes journalism career changers</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 4: COURSES -->
+<section id="courses" style="background: var(--cream);">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-number">04 — Learning Paths</span>
+      <h2 class="section-title">The best courses for <em>you, Maya</em></h2>
+      <p class="section-deck">Curated for career changers — a mix of free, paid, remote, and London-based options across all budgets.</p>
+    </div>
+
+    <h3 style="font-family: var(--font-display); font-size:1.15rem; margin-bottom:1rem; color: var(--teal);" class="fade-in">🆓 Free — Start here</h3>
+    <div class="courses-grid fade-in">
+      <div class="course-card">
+        <div class="course-accent-bar"></div>
+        <div class="course-body">
+          <div class="course-meta">
+            <span class="badge badge-free">Free</span>
+            <span class="badge badge-remote">Online / Self-paced</span>
+          </div>
+          <h3>UX Writing Hub — Free Introductory Course</h3>
+          <p>A 10-hour self-guided introduction to UX writing and content design. Covers user-centred content, microcopy, style guides, voice and tone. One of the most recommended starting points for complete beginners — and it's entirely free. Perfect first step for you, Maya.</p>
+          <a href="https://course.uxwritinghub.com/free_course" target="_blank" class="course-link">Visit course →</a>
+        </div>
+      </div>
+
+      <div class="course-card">
+        <div class="course-accent-bar gov"></div>
+        <div class="course-body">
+          <div class="course-meta">
+            <span class="badge badge-free">Free</span>
+            <span class="badge badge-remote">Online</span>
+          </div>
+          <h3>GOV.UK Content Design Guidance</h3>
+          <p>The UK Government Digital Service's free, world-class content design resources. The GDS Content Design manual shaped the entire profession in the UK. Essential reading — practical, opinionated, and beautifully written. Treat it as a free crash course.</p>
+          <a href="https://www.gov.uk/guidance/content-design" target="_blank" class="course-link">Read the guidance →</a>
+        </div>
+      </div>
+
+      <div class="course-card">
+        <div class="course-accent-bar"></div>
+        <div class="course-body">
+          <div class="course-meta">
+            <span class="badge badge-free">Free</span>
+            <span class="badge badge-remote">Online / Self-paced</span>
+          </div>
+          <h3>Google UX Design Certificate (Coursera — audit free)</h3>
+          <p>Google's comprehensive UX design programme on Coursera. You can audit courses for free (no certificate). The first two modules on foundations and user research are particularly relevant. Gives you the broader UX context that makes content designers more effective collaborators.</p>
+          <a href="https://www.coursera.org/professional-certificates/google-ux-design" target="_blank" class="course-link">Explore on Coursera →</a>
+        </div>
+      </div>
+
+      <div class="course-card">
+        <div class="course-accent-bar"></div>
+        <div class="course-body">
+          <div class="course-meta">
+            <span class="badge badge-free">Free</span>
+            <span class="badge badge-remote">Online</span>
+          </div>
+          <h3>Content Design London — Free Resources & Blog</h3>
+          <p>The UK's leading content design practice publishes free articles, podcast episodes, and guides. Their blog is widely read across the profession. Start with Sarah Winters' foundational pieces on user needs and plain language.</p>
+          <a href="https://contentdesign.london/blog" target="_blank" class="course-link">Browse the blog →</a>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-family: var(--font-display); font-size:1.15rem; margin: 2.5rem 0 1rem; color: var(--gold);" class="fade-in">💳 Paid — Build real credibility</h3>
+    <div class="courses-grid fade-in">
+      <div class="course-card">
+        <div class="course-accent-bar paid"></div>
+        <div class="course-body">
+          <div class="course-meta">
+            <span class="badge badge-paid">Paid — ~£895</span>
+            <span class="badge badge-remote">Online / Live</span>
+          </div>
+          <h3>Content Design Fundamentals — Content Design London ⭐ Top Pick</h3>
+          <p>The UK's most respected content design course. Two live days, small groups, CPD-accredited certificate. Taught by practising content designers. You leave job-ready with a portfolio piece and the most recognised credential in the UK industry. Now integrates AI skills throughout. Highly recommended for Maya as a career-change investment.</p>
+          <a href="https://contentdesign.london/shop/content-design-fundamentals-revised" target="_blank" class="course-link">View course →</a>
+        </div>
+      </div>
+
+      <div class="course-card">
+        <div class="course-accent-bar paid"></div>
+        <div class="course-body">
+          <div class="course-meta">
+            <span class="badge badge-paid">Paid — ~£650</span>
+            <span class="badge badge-remote">Online / Self-paced</span>
+          </div>
+          <h3>Professional Certificate in Content Design — UX Design Institute</h3>
+          <p>Glasgow Caledonian University-backed professional certificate in content design and UX writing. Self-paced, fully online, covers tone, style, interface writing, and AI tools. Good for those who prefer flexible learning over live instruction. Internationally recognised.</p>
+          <a href="https://www.uxdesigninstitute.com/courses/content-design" target="_blank" class="course-link">View course →</a>
+        </div>
+      </div>
+
+      <div class="course-card">
+        <div class="course-accent-bar paid"></div>
+        <div class="course-body">
+          <div class="course-meta">
+            <span class="badge badge-paid">Paid — On request</span>
+            <span class="badge badge-remote">Online / Live</span>
+          </div>
+          <h3>UX Writing Academy 2.0 — UX Writing Hub</h3>
+          <p>An intensive certification programme that has produced content designers now working at Google, Amazon, Meta, and PayPal. Project-based, with portfolio-building built in. Particularly strong for those aiming at big tech roles. Cohort-based — expect accountability and community.</p>
+          <a href="https://uxwritinghub.com/ux-writing-academy-course/" target="_blank" class="course-link">View course →</a>
+        </div>
+      </div>
+
+      <div class="course-card">
+        <div class="course-accent-bar paid"></div>
+        <div class="course-body">
+          <div class="course-meta">
+            <span class="badge badge-paid">Paid — ~£1,000</span>
+            <span class="badge badge-remote">Online / Live</span>
+          </div>
+          <h3>Content Design in Action (Advanced) — Content Design London</h3>
+          <p>The follow-up to the Fundamentals course. Two live days focused on running a full content design project as a team. Ideal after 6–12 months in a first role, or as a stronger career-change signal for those aiming straight at mid-level positions. CPD-accredited.</p>
+          <a href="https://contentdesign.london/shop/advanced-content-design-2-days-online-uk" target="_blank" class="course-link">View course →</a>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-family: var(--font-display); font-size:1.15rem; margin: 2.5rem 0 1rem; color: var(--rose);" class="fade-in">📚 Essential reading to pair with any course</h3>
+    <div class="cards cards-2 fade-in">
+      <div class="card card-accent">
+        <h3>📘 Content Design by Sarah Winters</h3>
+        <p>The definitive book on the subject. Read this alongside the CDL Fundamentals course (it comes free with the advanced course). Relatively short, practical, and genuinely enjoyable.</p>
+      </div>
+      <div class="card card-accent">
+        <h3>📗 Strategic Writing for UX by Torrey Podmajersky</h3>
+        <p>Focused on UX writing patterns with practical templates. Particularly good for understanding how content decisions connect to product outcomes. A strong second read.</p>
+      </div>
+    </div>
+
+    <div class="journalist-bridge fade-in" style="margin-top:3rem;">
+      <h3>Maya's recommended path</h3>
+      <p>Start with the <strong>UX Writing Hub free course</strong> to validate your interest (10 hours, zero cost). Read the <strong>GOV.UK content design guidance</strong> in parallel. Then invest in the <strong>Content Design Fundamentals course from Content Design London</strong> — it's the credential hiring managers in the UK recognise most. Build 2–3 portfolio case studies (you can redesign existing content for practice). Apply with confidence, leading with your journalism background as a differentiator.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">Step 1: Free course</span>
+        <span class="skill-tag">Step 2: GOV.UK reading</span>
+        <span class="skill-tag">Step 3: CDL Fundamentals</span>
+        <span class="skill-tag">Step 4: Portfolio</span>
+        <span class="skill-tag">Step 5: Apply!</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Made with care for <strong>Maya Oppenheim</strong> — a journalist ready for her next chapter.</p>
+  <p style="margin-top:0.5rem;">Salary data sourced from Glassdoor, Indeed, and IT Jobs Watch (2025–26). Course details accurate as of 2025.</p>
+</footer>
+
+<script>
+  // Fade-in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
